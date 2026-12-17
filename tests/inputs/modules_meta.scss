@@ -1,0 +1,57 @@
+@use "sass:meta";
+@use "sass:map";
+@use "sass:color";
+@use "modules/indented" with ($base: 3px);
+@use "modules/config";
+
+// mixins as values
+@mixin box($width, $height: 2px) {
+  width: $width;
+  height: $height;
+  @content;
+}
+
+@mixin plain {
+  plain: true;
+}
+
+$box: meta.get-mixin("box");
+
+.mixin-values {
+  @include meta.apply($box, 1px, $height: 3px) {
+    content: passed;
+  }
+  @include meta.apply(meta.get-mixin("plain"));
+  @include meta.apply(meta.get-mixin("theme", "config"));
+  @include meta.apply(meta.get-mixin("square", "indented"), 5px);
+  type: meta.type-of($box);
+  inspect: meta.inspect($box);
+  equal: $box == meta.get-mixin("box");
+  accepts-content: meta.accepts-content($box) meta.accepts-content(meta.get-mixin("plain"));
+  module-mixins: map.keys(meta.module-mixins("config"));
+  exists: meta.mixin-exists("theme", "config") meta.mixin-exists("unknown", "config");
+}
+
+.calculations {
+  name: meta.calc-name(calc(1% + 2px)) meta.calc-name(clamp(1%, 2px, 3px));
+  args: meta.calc-args(clamp(1%, 2px, 3px));
+  type: meta.type-of(calc(1% + 2px)) meta.type-of(1px);
+  // the members of modules are evaluated in calculations
+  member: calc(indented.$base) calc(100% - indented.half(10px) * 2);
+}
+
+.colors {
+  space: color.space(#102030) color.is-legacy(#102030);
+  channel: color.channel(#102030, "red") color.channel(#102030, "hue", $space: hsl) color.channel(#102030, "blackness", $space: hwb);
+  to-space: color.to-space(#102030, hsl);
+  same: color.same(#102030, rgb(16, 32, 48)) color.same(red, blue);
+  gamut: color.is-in-gamut(red) color.to-gamut(red, $method: local-minde);
+  powerless: color.is-powerless(gray, "hue", $space: hsl) color.is-powerless(red, "hue", $space: hsl);
+  hwb: color.hwb(120, 20%, 40%) color.whiteness(#336699) color.blackness(#336699);
+}
+
+.indented-module {
+  half: indented.half(9px);
+  size: indented.size(large);
+  base: indented.$base;
+}

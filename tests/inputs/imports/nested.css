@@ -1,0 +1,30 @@
+/* the rules nested in a rule of a plain CSS file stay nested */
+.card,
+.panel {
+  color: red;
+
+  .title,
+  .subtitle {
+    color: blue;
+
+    & em { color: green }
+    @media (min-width: 10px) { color: teal }
+  }
+
+  background: white;
+
+  > .body { margin: 0 }
+  &:hover { color: black }
+
+  @media screen {
+    padding: 0;
+
+    .title { color: navy }
+  }
+
+  @supports (display: grid) {
+    .grid { display: grid }
+  }
+}
+
+.list { .item { margin: 0 } }

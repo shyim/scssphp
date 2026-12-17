@@ -1,0 +1,7 @@
+// The namespaces of the importing stylesheet are not visible here, as this
+// stylesheet loads modules itself.
+@use "sass:map";
+
+.test {
+  a: math.div(1, 2);
+}

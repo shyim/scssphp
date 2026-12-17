@@ -1,0 +1,12 @@
+@use "sass:meta";
+@use "imports/nested";
+
+// a selector of a nested rule is extended where it is
+.note {
+  @extend .item;
+}
+
+// in a rule, the first level is nested the way Sass does
+.wrapper {
+  @include meta.load-css("imports/nested");
+}

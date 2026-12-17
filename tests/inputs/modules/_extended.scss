@@ -1,0 +1,7 @@
+.base {
+  display: block;
+}
+
+.unrelated {
+  @extend .base;
+}

@@ -1,0 +1,12 @@
+.dynamic-scope {
+  a: global global;
+}
+.dynamic-scope .one {
+  a: one one one;
+}
+.dynamic-scope .two {
+  a: two two two;
+}
+.dynamic-scope {
+  b: global global;
+}

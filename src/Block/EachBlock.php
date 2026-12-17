@@ -1,0 +1,45 @@
+<?php
+
+/**
+ * SCSSPHP
+ *
+ * @copyright 2012-2020 Leaf Corcoran
+ *
+ * @license http://opensource.org/licenses/MIT MIT
+ *
+ * @link http://scssphp.github.io/scssphp
+ */
+
+namespace Shyim\ScssPhp\Block;
+
+use Shyim\ScssPhp\Block;
+use Shyim\ScssPhp\Node\Number;
+use Shyim\ScssPhp\Type;
+
+/**
+ * @internal
+ */
+final class EachBlock extends Block
+{
+    /**
+     * @var string[]
+     */
+    public $vars = [];
+
+    /**
+     * @var array<mixed>|Number
+     */
+    public $list;
+
+    /**
+     * Where the list is written in the stylesheet
+     *
+     * @var array{int, int, int}|null
+     */
+    public $listSpan;
+
+    public function __construct()
+    {
+        $this->type = Type::T_EACH;
+    }
+}

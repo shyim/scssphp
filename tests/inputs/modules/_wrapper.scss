@@ -1,0 +1,2 @@
+// Configures a module it forwards, letting the user override the values.
+@forward "library" with ($primary: green !default, $spacing: 8px);

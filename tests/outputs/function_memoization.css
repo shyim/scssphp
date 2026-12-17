@@ -1,0 +1,93 @@
+.pure {
+  a: 4;
+  b: 4;
+  c: 4px;
+  d: 4;
+  e: 8 8 4;
+}
+.global {
+  a: 6;
+  b: 30;
+  c: 6;
+}
+.nested-global {
+  a: 4;
+  b: 9;
+}
+.shadowed {
+  a: 7;
+  b: 9;
+  c: 9;
+}
+.branch {
+  a: global global;
+  b: changed changed;
+}
+.side-effect {
+  a: 1 2 3;
+}
+.nested-side-effect {
+  a: 14 15;
+}
+.default-argument {
+  a: 2px;
+  a: 2em;
+  b: 2em;
+  c: 2rem;
+  a: 2%;
+  b: 2%;
+}
+.redefined {
+  a: 101 101;
+}
+.redefined {
+  b: 102 102;
+}
+.shadowing {
+  a: ABC ABC;
+}
+.shadowing {
+  b: "not-abc" "not-abc";
+}
+.recursive {
+  a: 120 120 720;
+  b: true true false false;
+}
+.recursive-global {
+  a: 3 3;
+  b: 15 15;
+}
+.impure {
+  a: true;
+  b: true false;
+}
+.state {
+  a: false false;
+}
+.state {
+  b: true true;
+}
+.function-reference {
+  a: 8 8;
+  b: true;
+  c: 16 16;
+}
+.types {
+  a: number string number;
+  b: "a" a "a";
+  c: true;
+  d: 1 2 3 1, 2, 3 [1 2 3];
+  e: #fff white true;
+}
+.loops {
+  small: 576px;
+  medium: 768px;
+  large: 992px;
+  small: 576px;
+  medium: 768px;
+  a: 6 6 6 0;
+  b: 1px;
+}
+.nested-definition {
+  a: 2 2 4;
+}

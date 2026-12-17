@@ -1,0 +1,9 @@
+// A stylesheet loaded by @import which uses modules itself.
+@use "sass:math";
+@forward "helpers" as legacy-*;
+
+$legacy-variable: math.round(1.6);
+
+@mixin legacy-mixin {
+  legacy: $legacy-variable;
+}

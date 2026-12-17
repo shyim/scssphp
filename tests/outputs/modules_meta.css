@@ -1,0 +1,49 @@
+/* comment of the
+ indented module */
+.indented, .syntax {
+  width: 6px;
+  height: 6px;
+  font-family: serif;
+  font-size: 5px;
+}
+.indented:hover, .syntax:hover {
+  color: red;
+}
+.config {
+  color: blue;
+}
+.mixin-values {
+  width: 1px;
+  height: 3px;
+  content: passed;
+  plain: true;
+  color: blue;
+  width: 5px;
+  height: 5px;
+  type: mixin;
+  inspect: get-mixin("box");
+  equal: true;
+  accepts-content: true false;
+  module-mixins: "theme";
+  exists: true false;
+}
+.calculations {
+  name: "calc" "clamp";
+  args: 1%, 2px, 3px;
+  type: calculation number;
+  member: 3px calc(100% - 10px);
+}
+.colors {
+  space: rgb true;
+  channel: 16 210deg 81.1764705882%;
+  to-space: hsl(210, 50%, 12.5490196078%);
+  same: true false;
+  gamut: true red;
+  powerless: true false;
+  hwb: #339933 20% 40%;
+}
+.indented-module {
+  half: 4.5px;
+  size: 2px;
+  base: 3px;
+}

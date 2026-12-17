@@ -1,0 +1,27 @@
+// Functions are resolved through the scope of their caller: a function defined
+// in a nested scope changes what an already called function resolves to.
+
+@function helper() {
+  @return global;
+}
+
+@function uses-helper() {
+  @return helper();
+}
+
+.dynamic-scope {
+  a: uses-helper() uses-helper();
+  .one {
+    @function helper() {
+      @return one;
+    }
+    a: helper() helper() uses-helper();
+  }
+  .two {
+    @function helper() {
+      @return two;
+    }
+    a: helper() helper() uses-helper();
+  }
+  b: uses-helper() uses-helper();
+}

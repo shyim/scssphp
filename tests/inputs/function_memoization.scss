@@ -1,0 +1,285 @@
+// Repeated calls of the same function with the same arguments must behave
+// exactly as if the function was evaluated each time.
+
+// pure function called repeatedly
+@function double($n) {
+  @return $n * 2;
+}
+
+.pure {
+  a: double(2);
+  b: double(2);
+  c: double(2px);
+  d: double(2.0);
+  e: double(4) double(4) double(2);
+}
+
+// function reading a global variable that changes between the calls
+$factor: 2;
+
+@function scale($n) {
+  @return $n * $factor;
+}
+
+.global {
+  a: scale(3);
+  $factor: 10 !global;
+  b: scale(3);
+  $factor: 2 !global;
+  c: scale(3);
+}
+
+// the global variable is read by a function called by the function
+@function scale-twice($n) {
+  @return scale(scale($n));
+}
+
+.nested-global {
+  a: scale-twice(1);
+  $factor: 3 !global;
+  b: scale-twice(1);
+  $factor: 2 !global;
+}
+
+// a variable which is global on the first read and local afterwards
+$acc: 5;
+
+@function accumulate($n) {
+  $result: 0;
+  @for $i from 1 through $n {
+    $result: $result + $acc;
+    $acc: 1;
+  }
+  @return $result;
+}
+
+.shadowed {
+  a: accumulate(3);
+  $acc: 7 !global;
+  b: accumulate(3);
+  c: accumulate(3);
+}
+
+// variable only assigned in a branch, falling back to the global one
+$fallback: global;
+
+@function branch($condition) {
+  @if $condition {
+    $fallback: local;
+  }
+  @return $fallback;
+}
+
+.branch {
+  a: branch(true) branch(false);
+  $fallback: changed !global;
+  b: branch(true) branch(false);
+}
+
+// function with a side effect on a global variable
+$counter: 0;
+
+@function next() {
+  $counter: $counter + 1 !global;
+  @return $counter;
+}
+
+.side-effect {
+  a: next() next() next();
+}
+
+// function calling a function with a side effect
+@function next-plus($n) {
+  @return next() + $n;
+}
+
+.nested-side-effect {
+  a: next-plus(10) next-plus(10);
+}
+
+// default value of an argument depending on the scope of the caller
+$unit: 1px;
+
+@function with-default($n, $u: $unit) {
+  @return $n * $u;
+}
+
+@mixin scoped($unit) {
+  a: with-default(2);
+  b: with-default(2, $unit);
+}
+
+.default-argument {
+  a: with-default(2);
+  @include scoped(1em);
+  $unit: 1rem !global;
+  c: with-default(2);
+  @include scoped(1%);
+}
+
+// function redefined between the calls
+@function version() {
+  @return 1;
+}
+
+@function uses-version() {
+  @return version() + 100;
+}
+
+.redefined {
+  a: uses-version() uses-version();
+}
+
+@function version() {
+  @return 2;
+}
+
+.redefined {
+  b: uses-version() uses-version();
+}
+
+// built-in function shadowed after having been called
+@function shout($string) {
+  @return to-upper-case($string);
+}
+
+.shadowing {
+  a: shout(abc) shout(abc);
+}
+
+@function to-upper-case($string) {
+  @return "not-#{$string}";
+}
+
+.shadowing {
+  b: shout(abc) shout(abc);
+}
+
+// recursive functions
+@function factorial($n) {
+  @if $n <= 1 {
+    @return 1;
+  }
+  @return $n * factorial($n - 1);
+}
+
+@function is-even($n) {
+  @if $n == 0 {
+    @return true;
+  }
+  @return is-odd($n - 1);
+}
+
+@function is-odd($n) {
+  @if $n == 0 {
+    @return false;
+  }
+  @return is-even($n - 1);
+}
+
+.recursive {
+  a: factorial(5) factorial(5) factorial(6);
+  b: is-even(4) is-even(4) is-odd(4) is-even(7);
+}
+
+// recursive function depending on a global variable
+$step: 1;
+
+@function count-down($n) {
+  @if $n <= 0 {
+    @return 0;
+  }
+  @return $step + count-down($n - 1);
+}
+
+.recursive-global {
+  a: count-down(3) count-down(3);
+  $step: 5 !global;
+  b: count-down(3) count-down(3);
+  $step: 1 !global;
+}
+
+// functions which do not return the same value on each call
+@function id() {
+  @return unique-id();
+}
+
+.impure {
+  a: id() != id();
+  b: variable-exists(factor) global-variable-exists(undefined-variable);
+}
+
+@function exists($name) {
+  @return function-exists($name);
+}
+
+.state {
+  a: exists(later-defined) exists(later-defined);
+}
+
+@function later-defined() {
+  @return 1;
+}
+
+.state {
+  b: exists(later-defined) exists(later-defined);
+}
+
+// function references
+@function apply($function, $value) {
+  @return call($function, $value);
+}
+
+@function identity($value) {
+  @return $value;
+}
+
+.function-reference {
+  a: apply(get-function(double), 4) apply(get-function(double), 4);
+  b: identity(get-function(double)) == identity(get-function(double));
+  c: double(8) double(8);
+}
+
+// values looking alike
+.types {
+  a: type-of(identity(1)) type-of(identity("1")) type-of(identity(1px));
+  b: identity("a") identity(a) identity('a');
+  c: identity((a: 1, b: 2)) == identity((a: 1, b: 2));
+  d: identity(1 2 3) identity((1, 2, 3)) identity([1 2 3]);
+  e: identity(#fff) identity(white) identity(null) identity(true);
+}
+
+// loops and maps
+$breakpoints: (small: 576px, medium: 768px, large: 992px);
+
+@function breakpoint($name, $map: $breakpoints) {
+  @if not map-has-key($map, $name) {
+    @return null;
+  }
+  @return map-get($map, $name);
+}
+
+@function sum($list...) {
+  $total: 0;
+  @each $item in $list {
+    $total: $total + $item;
+  }
+  @return $total;
+}
+
+.loops {
+  @each $name in small, medium, large, small, medium {
+    #{$name}: breakpoint($name);
+  }
+  a: sum(1, 2, 3) sum(1, 2, 3) sum(1 2 3...) sum();
+  $breakpoints: map-merge($breakpoints, (small: 1px)) !global;
+  b: breakpoint(small) breakpoint(huge);
+}
+
+// function defined in a nested scope
+.nested-definition {
+  @function local($n) {
+    @return $n + 1;
+  }
+  a: local(1) local(1) double(local(1));
+}

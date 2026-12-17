@@ -1,0 +1,33 @@
+@use "sass:math";
+@use "sass:map";
+
+$breakpoints: (small: 576px, large: 992px);
+$ratio: 2;
+
+@function helper($value) {
+  @return math.div($value, $ratio);
+}
+
+// Resolved in this module, whatever the caller defines.
+@function half($value) {
+  @return helper($value);
+}
+
+@function breakpoint($name) {
+  @return map.get($breakpoints, $name);
+}
+
+@mixin from($name) {
+  @media (min-width: breakpoint($name)) {
+    @content;
+  }
+}
+
+%placeholder {
+  margin: 0;
+}
+
+.helpers {
+  @extend %placeholder;
+  width: half(10px);
+}

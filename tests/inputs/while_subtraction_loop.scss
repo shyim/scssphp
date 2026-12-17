@@ -1,0 +1,64 @@
+// Loops subtracting a number from another one while counting, as the division
+// functions written before math.div() do: the compiler runs them without
+// evaluating each statement, with the same result.
+@function d($r, $d, $q: 0) {
+  @while ($r >= $d) { $r: $r - $d; $q: $q + 1; }
+  @return $q $r;
+}
+@function rev($r, $d) {
+  $q: 0;
+  @while $r >= $d { $q: $q + 2.5; $r: $r - $d; }
+  @return $q $r;
+}
+@function scoped($r, $d) {
+  // the counter is declared by the loop: it does not exist after it
+  @while $r >= $d { $r: $r - $d; $fresh: 0 !default; }
+  @while $r >= 0 { $n: 1; $r: $r - 1; }
+  @return $r variable-exists(n);
+}
+@function declared-in-loop($r, $d) {
+  $out: none;
+  @if true {
+    $q: 5;
+    @while $r >= $d { $r: $r - $d; $q: $q + 1; }
+    $out: $q $r;
+  }
+  @return $out;
+}
+@function underscore($a-b, $c_d) {
+  $n_n: 0;
+  @while $a_b >= $c-d { $a-b: $a_b - $c_d; $n-n: $n_n + 1; }
+  @return $n-n $a-b;
+}
+$gq: 0;
+$gr: 17;
+@while $gr >= 5 { $gr: $gr - 5; $gq: $gq + 1; }
+@mixin m($r, $d) {
+  $q: 0;
+  @while $r >= $d { $r: $r - $d; $q: $q + 1; }
+  q: $q; r: $r; t: type-of($q) unit($r);
+}
+a {
+  a1: d(1440px, 1px);
+  a2: d(10, 3);
+  a3: d(1, .1);
+  a4: d(0.3, 0.1);
+  a5: d(1.5rem, 0.0625rem);
+  a6: d(7, 7);
+  a7: d(3, 7);
+  a8: d(-5, 2);
+  a9: d(100px, 30);
+  a10: d(100, 30px);
+  a11: d(1in, 1cm);
+  a12: d(10, 3, 5px);
+  a13: d(1e18, 3e17);
+  a14: d(5.0, 1);
+  a15: d(9007199254740993, 4503599627370496);
+  a16: d(10/2, 1);
+  b1: rev(10px, 4px);
+  c1: scoped(10, 4);
+  c2: declared-in-loop(10, 4);
+  c3: underscore(11, 2);
+  g: $gq $gr;
+  @include m(22em, 5em);
+}

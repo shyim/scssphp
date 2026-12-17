@@ -1,0 +1,66 @@
+.config {
+  color: red;
+}
+.extends, .helpers {
+  margin: 0;
+}
+.helpers {
+  width: 5px;
+}
+.library {
+  padding: 32px;
+}
+.base, .extends, .unrelated {
+  display: block;
+}
+.namespaced {
+  primary: red;
+  spacing: 8px;
+  space: 16px 48px;
+  version-exists: true;
+  half: 2px 2px;
+  breakpoint: 576px;
+  local: local 4;
+  color: red;
+  content: local;
+}
+.global {
+  half: 1.5px;
+  breakpoint: 992px;
+}
+@media (min-width: 576px) {
+  .global {
+    visible: true;
+  }
+}
+.assigned {
+  half: 4px;
+  ratio: 2;
+}
+.built-in {
+  math: 2.5px 3 3 2px;
+  map: (a: (b: 1, c: 2)) true;
+  map-set: (a: 1, b: 2);
+  list: 2 3 comma 1 / 2;
+  string: ABC 3 "bc";
+  color: #1a2030 16 rgb(50%, 50%, 50%) 50.1960784314%;
+  meta: number true ("breakpoints": (small: 576px, large: 992px), "ratio": 2);
+  selector: .a.b .a:hover;
+  call: 6px;
+}
+.extends, .helpers {
+  margin: 0;
+}
+.helpers {
+  width: 5px;
+}
+.imported {
+  legacy: 2;
+  half: 4px;
+}
+.load-css .loaded {
+  color: white;
+}
+.loaded {
+  color: white;
+}

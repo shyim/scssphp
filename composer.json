@@ -1,0 +1,83 @@
+{
+    "name": "shyim/scssphp",
+    "type": "library",
+    "description": "A SCSS compiler written in PHP, with the Sass module system and the behaviour of Dart Sass.",
+    "keywords": ["css", "stylesheet", "scss", "sass", "compiler"],
+    "homepage": "https://github.com/shyim/scssphp",
+    "license": [
+        "MIT"
+    ],
+    "authors": [
+        {
+            "name": "Soner Sayakci",
+            "email": "s.sayakci@gmail.com",
+            "homepage": "https://github.com/shyim"
+        }
+    ],
+    "autoload": {
+        "psr-4": { "Shyim\\ScssPhp\\": "src/" }
+    },
+    "autoload-dev": {
+        "psr-4": { "Shyim\\ScssPhp\\Tests\\": "tests/" }
+    },
+    "require": {
+        "php": ">=8.2.0",
+        "ext-json": "*",
+        "ext-ctype": "*"
+    },
+    "suggest": {
+        "ext-mbstring": "For best performance, mbstring should be installed as it is faster than ext-iconv",
+        "ext-iconv": "Can be used as fallback when ext-mbstring is not available"
+    },
+    "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.95",
+        "phpstan/phpstan": "^2.4",
+        "phpunit/phpunit": "^11.4",
+        "sass/sass-spec": "*",
+        "twbs/bootstrap": "~5.0",
+        "twbs/bootstrap4": "4.6.1",
+        "zurb/foundation": "~6.7.0"
+    },
+    "repositories": [
+        {
+            "type": "package",
+            "package": {
+                "name": "sass/sass-spec",
+                "version": "2026.12.15",
+                "source": {
+                    "type": "git",
+                    "url": "https://github.com/sass/sass-spec.git",
+                    "reference": "c3bbfe4e40d70a0147e95981d7412378ae0e23cb"
+                },
+                "dist": {
+                    "type": "zip",
+                    "url": "https://api.github.com/repos/sass/sass-spec/zipball/c3bbfe4e40d70a0147e95981d7412378ae0e23cb",
+                    "reference": "c3bbfe4e40d70a0147e95981d7412378ae0e23cb",
+                    "shasum": ""
+                }
+            }
+        },
+        {
+            "type": "package",
+            "package": {
+                "name": "twbs/bootstrap4",
+                "version": "v4.6.1",
+                "source": {
+                    "type": "git",
+                    "url": "https://github.com/twbs/bootstrap.git",
+                    "reference": "043a03c95a2ad6738f85b65e53b9dbdfb03b8d10"
+                },
+                "dist": {
+                    "type": "zip",
+                    "url": "https://api.github.com/repos/twbs/bootstrap/zipball/043a03c95a2ad6738f85b65e53b9dbdfb03b8d10",
+                    "reference": "043a03c95a2ad6738f85b65e53b9dbdfb03b8d10",
+                    "shasum": ""
+                }
+            }
+        }
+    ],
+    "bin": ["bin/scss"],
+    "config": {
+        "sort-packages": true
+    }
+}

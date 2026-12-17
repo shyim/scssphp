@@ -1,0 +1,79 @@
+@use "sass:math";
+@use "sass:map";
+@use "sass:list";
+@use "sass:string";
+@use "sass:color";
+@use "sass:meta";
+@use "sass:selector" as sel;
+@use "modules/wrapper" as lib with ($primary: red);
+@use "modules/helpers";
+@use "modules/helpers" as *;
+@use "modules/extended";
+
+// Assigns the variable of the module loaded without namespace.
+$ratio: 4;
+
+// Functions of the stylesheet take precedence over the ones of such modules,
+// but the modules keep using their own functions.
+
+@function helper($value) {
+  @return local;
+}
+
+.namespaced {
+  primary: lib.$primary;
+  spacing: lib.$spacing;
+  space: lib.space() lib.space(3);
+  version-exists: meta.global-variable-exists("version", $module: "lib");
+  half: helpers.half(8px) lib.h-half(8px);
+  breakpoint: lib.h-breakpoint(small);
+  local: helper(1) $ratio;
+  @include lib.theme {
+    content: helper(2);
+  }
+}
+
+.global {
+  half: half(6px);
+  breakpoint: breakpoint(large);
+  @include from(small) {
+    visible: true;
+  }
+}
+
+helpers.$ratio: 2;
+
+.assigned {
+  half: helpers.half(8px);
+  ratio: helpers.$ratio;
+}
+
+.extends {
+  @extend %placeholder;
+  @extend .base;
+}
+
+.built-in {
+  math: math.div(10px, 4) math.round(math.$pi) math.clamp(1, 5, 3) math.max(1px, 2px);
+  map: meta.inspect(map.deep-merge((a: (b: 1)), (a: (c: 2)))) map.has-key((a: 1), a);
+  map-set: meta.inspect(map.set((a: 1), b, 2));
+  list: list.nth(1 2 3, 2) list.length(1 2 3) list.separator((1, 2)) list.slash(1, 2);
+  string: string.to-upper-case(abc) string.index("abcd", "c") string.slice("abcd", 2, 3);
+  color: color.adjust(#102030, $red: 10) color.red(#102030) color.mix(#000, #fff) color.whiteness(#808080);
+  meta: meta.type-of(1px) meta.function-exists("div", "math") meta.inspect(meta.module-variables("helpers"));
+  selector: sel.append(".a", ".b") sel.nest(".a", "&:hover");
+  call: meta.call(meta.get-function("half", $module: "helpers"), 12px);
+}
+
+@import "modules/legacy";
+
+.imported {
+  @include legacy-mixin;
+  half: legacy-half(8px);
+}
+
+.load-css {
+  @include meta.load-css("modules/loaded", $with: (color: white));
+}
+
+@include meta.load-css("modules/loaded");

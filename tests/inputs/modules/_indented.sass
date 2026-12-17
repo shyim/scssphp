@@ -1,0 +1,32 @@
+// A module written with the indented syntax.
+@use "sass:math"
+@use "sass:map"
+
+$base: 4px !default
+$sizes: (
+  small: 1px,
+  large: 2px
+)
+
+=square($size)
+  width: $size
+  height: $size
+  @content
+
+@function half($value)
+  @return math.div($value, 2)
+
+@function size($name)
+  @return map.get($sizes,
+    $name)
+
+/* comment of the
+   indented module
+.indented,
+.syntax
+  +square($base * 2)
+  font:
+    family: serif
+    size: half(10px)
+  &:hover
+    color: red

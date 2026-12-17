@@ -1,0 +1,7 @@
+.n > .cx, .n .cf, .n .cx {
+  display: flex;
+}
+.other > .rule,
+.other .rule:not(.x) {
+  color: red;
+}

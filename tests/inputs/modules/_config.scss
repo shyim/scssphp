@@ -1,0 +1,17 @@
+// A configurable module.
+$primary: blue !default;
+$spacing: 4px !default;
+$-internal: 2;
+
+@function space($multiplier: 1) {
+  @return $spacing * $multiplier * $-internal;
+}
+
+@mixin theme {
+  color: $primary;
+  @content;
+}
+
+.config {
+  color: $primary;
+}

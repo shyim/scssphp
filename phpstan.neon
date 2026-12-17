@@ -1,0 +1,18 @@
+parameters:
+    level: 8
+    featureToggles:
+        # PHPStan 2.4 recurses indefinitely when generating return type fixes
+        # for the parser's nested expressions. Keep the return type checks.
+        fixMissingReturnTypes: false
+    # Analyse against the whole supported PHP range so results are deterministic regardless of the
+    # PHP version running PHPStan (the CI runner and developer machines may differ).
+    phpVersion:
+        min: 80200
+        max: 80599
+    inferPrivatePropertyTypeFromConstructor: true
+    treatPhpDocTypesAsCertain: false
+    paths:
+        - ./src/
+
+includes:
+    - vendor/phpstan/phpstan/conf/bleedingEdge.neon

@@ -1,0 +1,25 @@
+// A selector written in the stylesheet is kept even though another selector
+// of the extended rule matches all the elements it does.
+.cx {
+  @extend .cf;
+}
+
+.n {
+  %flex {
+    display: flex;
+  }
+
+  .cf {
+    @extend %flex;
+  }
+
+  > .cx {
+    @extend %flex;
+  }
+}
+
+// rules which nothing extends stay as they are
+.other > .rule,
+.other   .rule:not(.x) {
+  color: red;
+}

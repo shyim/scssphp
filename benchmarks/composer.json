@@ -1,0 +1,13 @@
+{
+    "name": "shyim/scssphp-benchmarks",
+    "description": "Compare the local compiler with scssphp on Bootstrap 5",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.2",
+        "scssphp/scssphp": "2.1.0",
+        "twbs/bootstrap": "5.3.9"
+    },
+    "autoload": {
+        "psr-4": { "Shyim\\ScssPhp\\": "../src/" }
+    }
+}

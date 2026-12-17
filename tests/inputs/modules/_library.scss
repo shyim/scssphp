@@ -1,0 +1,11 @@
+// The entrypoint of a library: forwards its modules.
+@forward "config" show $primary, $spacing, space, theme;
+@forward "helpers" as h-* hide h-helper, $h-ratio;
+
+@use "config";
+
+$version: "1.0";
+
+.library {
+  padding: config.space(2);
+}
