@@ -673,7 +673,10 @@ final class ColorFunctions
                     0,
                     1
                 )
-                : 1
+                : 1,
+            true,
+            false,
+            true
         );
     }
 
@@ -2352,42 +2355,55 @@ final class ColorFunctions
      * @param float|int|null $alpha
      * @param bool           $clamp
      * @param bool           $fromRgbFunction
+     * @param bool           $requirePercent
      *
      * @return array<mixed>
      */
-    private function colorFromChannels($space, $channel0, $channel1, $channel2, $alpha, $clamp = true, $fromRgbFunction = false)
+    private function colorFromChannels($space, $channel0, $channel1, $channel2, $alpha, $clamp = true, $fromRgbFunction = false, $requirePercent = false)
     {
         $channels = ColorSpaces::CHANNELS[$space];
 
         switch ($space) {
             case 'hsl':
-                if ($channel1 !== null) {
+                $legacy = $this->compiler->getSassVersion() === SassVersion::V1 || $requirePercent;
+
+                if ($legacy && $channel1 !== null) {
                     $this->checkPercent($channel1, 'saturation');
                 }
 
-                if ($channel2 !== null) {
+                if ($legacy && $channel2 !== null) {
                     $this->checkPercent($channel2, 'lightness');
+                }
+
+                if ($this->compiler->getSassVersion() === SassVersion::V1) {
+                    $channel1 = $this->forcePercent($channel1);
+                    $channel2 = $this->forcePercent($channel2);
                 }
 
                 return ColorSpaces::make(
                     'hsl',
                     $channel0 === null ? null : $this->angleValue($channel0, 'hue'),
-                    $this->channelFromValue($channels[1], $this->forcePercent($channel1), $clamp),
-                    $this->channelFromValue($channels[2], $this->forcePercent($channel2), $clamp),
+                    $this->channelFromValue($channels[1], $channel1, $clamp),
+                    $this->channelFromValue($channels[2], $channel2, $clamp),
                     $alpha
                 );
 
             case 'hwb':
-                if ($channel1 !== null) {
-                    $channel1->assertUnit('%', 'whiteness');
-                }
+                if ($this->compiler->getSassVersion() === SassVersion::V1) {
+                    if ($channel1 !== null) {
+                        $channel1->assertUnit('%', 'whiteness');
+                    }
 
-                if ($channel2 !== null) {
-                    $channel2->assertUnit('%', 'blackness');
-                }
+                    if ($channel2 !== null) {
+                        $channel2->assertUnit('%', 'blackness');
+                    }
 
-                $whiteness = $channel1 === null ? null : $channel1->getNumericDimension();
-                $blackness = $channel2 === null ? null : $channel2->getNumericDimension();
+                    $whiteness = $channel1 === null ? null : $channel1->getNumericDimension();
+                    $blackness = $channel2 === null ? null : $channel2->getNumericDimension();
+                } else {
+                    $whiteness = $this->channelFromValue($channels[1], $channel1, $clamp);
+                    $blackness = $this->channelFromValue($channels[2], $channel2, $clamp);
+                }
 
                 if ($whiteness !== null && $blackness !== null && $whiteness + $blackness > 100) {
                     $oldWhiteness = $whiteness;
@@ -2472,7 +2488,10 @@ final class ColorFunctions
             return is_finite($degrees) ? ColorSpaces::mod($degrees, 360) : NAN;
         }
 
-        if ($channel[3] && ! $value->hasUnit('%')) {
+        if (
+            $this->compiler->getSassVersion() === SassVersion::V1
+            && $channel[3] && ! $value->hasUnit('%')
+        ) {
             throw SassScriptException::forArgument(
                 'Expected ' . $value->output($this->compiler) . ' to have unit "%".',
                 $channel[0]

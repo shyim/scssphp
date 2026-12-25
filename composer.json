@@ -43,16 +43,16 @@
             "type": "package",
             "package": {
                 "name": "sass/sass-spec",
-                "version": "2026.12.15",
+                "version": "2026.12.21",
                 "source": {
                     "type": "git",
                     "url": "https://github.com/sass/sass-spec.git",
-                    "reference": "c3bbfe4e40d70a0147e95981d7412378ae0e23cb"
+                    "reference": "281a59e76822af1a79883e060eeebbe56d91afdb"
                 },
                 "dist": {
                     "type": "zip",
-                    "url": "https://api.github.com/repos/sass/sass-spec/zipball/c3bbfe4e40d70a0147e95981d7412378ae0e23cb",
-                    "reference": "c3bbfe4e40d70a0147e95981d7412378ae0e23cb",
+                    "url": "https://api.github.com/repos/sass/sass-spec/zipball/281a59e76822af1a79883e060eeebbe56d91afdb",
+                    "reference": "281a59e76822af1a79883e060eeebbe56d91afdb",
                     "shasum": ""
                 }
             }
