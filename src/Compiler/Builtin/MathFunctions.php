@@ -256,16 +256,50 @@ final class MathFunctions
         return $this->compiler->toBool($number1->isComparableTo($number2));
     }
 
-    /** @var list<string> */
-    public static $libRandom = ['limit:null'];
+    /** @var list<list<string>> */
+    public static $libRandom = [
+        ['limit:null'],
+        ['args...'],
+    ];
 
     /**
      * @param array<mixed> $args
      *
-     * @return Number
+     * @return Number|array<mixed>
      */
     public function libRandom($args)
     {
+        $argument = $args[0] ?? null;
+        $isRestList = ! $argument instanceof Number && \is_array($argument)
+            && $argument[0] === Type::T_LIST && isset($argument[3]) && \is_array($argument[3]);
+
+        if ($isRestList && $this->compiler->getSassVersion() === SassVersion::V2) {
+            if ($argument[3] !== []) {
+                $unknownNames = array_keys($argument[3]);
+                $lastName = array_pop($unknownNames);
+                $message = sprintf(
+                    'No parameter%s named $%s%s.',
+                    $unknownNames ? 's' : '',
+                    $unknownNames ? implode(', $', $unknownNames) . ' or $' : '',
+                    $lastName
+                );
+
+                throw new SassScriptException($message);
+            }
+
+            $compiled = [];
+
+            foreach ($argument[2] as $value) {
+                $compiled[] = $this->compiler->compileValue($value);
+            }
+
+            return [Type::T_STRING, '', ['random(' . implode(', ', $compiled) . ')']];
+        }
+
+        if ($this->compiler->isGlobalBuiltInCall()) {
+            $this->compiler->warnForGlobalBuiltIn('math', 'random');
+        }
+
         if ($this->compiler->getSassVersion() === SassVersion::V2) {
             return MathModule::random($this->compiler, $args);
         }

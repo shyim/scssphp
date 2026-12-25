@@ -140,8 +140,8 @@ To try [Sass 2.0](USER_GUIDE.md#sass-language-version), set
 `--sass-version=2` on the command line. In this mode `/` creates a list.
 Use `math.div()` for division in either mode.
 
-The experimental Sass 2.0 mode passes all **13,756 active cases** in the
-[December 15 sass-spec suite](https://github.com/sass/sass-spec/tree/c3bbfe4e40d70a0147e95981d7412378ae0e23cb).
+The experimental Sass 2.0 mode passes all **13,762 active cases** in the
+[December 21 sass-spec suite](https://github.com/sass/sass-spec/tree/281a59e76822af1a79883e060eeebbe56d91afdb).
 See [compatibility notes](USER_GUIDE.md#compatibility-with-dart-sass) for
 the Sass 1.x results and test coverage.
 

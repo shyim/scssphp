@@ -2152,7 +2152,7 @@ final class Compiler
         'libMax' => ['math', 'max'],
         'libMin' => ['math', 'min'],
         'libPercentage' => ['math', 'percentage'],
-        'libRandom' => ['math', 'random'],
+        'libRandom' => ['math', null],
         'libRound' => ['math', 'round'],
         'libUnit' => ['math', 'unit'],
         'libComparable' => ['math', 'compatible'],

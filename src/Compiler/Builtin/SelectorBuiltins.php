@@ -192,6 +192,15 @@ trait SelectorBuiltins
         }
 
         foreach (SelectorParser::$adjacentCompounds as $pair) {
+            if ($this->sassVersion === SassVersion::V2) {
+                throw SassScriptException::forArgument(
+                    "Adjacent compound selectors must be separated by whitespace.\n\n"
+                    . $pair[0] . ' ' . $pair[1] . "\n\n"
+                    . 'More info: https://sass-lang.com/d/adjacent-compounds',
+                    $varname
+                );
+            }
+
             $this->warnWithTrace(
                 'Adjacent compound selectors must be separated by whitespace. '
                 . "This will be an error in Dart Sass 2.0.0. Suggestion:\n\n"

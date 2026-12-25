@@ -492,6 +492,13 @@ trait FunctionCalls
         }
 
         [$libName, $prototype, $property] = self::$builtinFunctions[$name];
+
+        if ($libName === 'libRandom' && $this->sassVersion === SassVersion::V1) {
+            // Before Sass 2.1, random() only had the Sass function and no
+            // plain-CSS overload.
+            $prototype = ['limit:null'];
+        }
+
         $reference = [
             Type::T_FUNCTION_REFERENCE,
             'native',

@@ -8768,11 +8768,22 @@ final class Parser
 
             if ($this->selectorSingle($part, $subSelector)) {
                 if ($adjacent !== null && $adjacent[1] === $s) {
+                    $suggestion = substr($this->buffer, $adjacent[0], $s - $adjacent[0]) . ' '
+                        . substr($this->buffer, $s, $this->count - $s);
+
+                    if ($this->sassVersion === SassVersion::V2) {
+                        $this->seek($adjacent[0]);
+                        throw $this->parseError(
+                            "Adjacent compound selectors must be separated by whitespace.\n\n"
+                            . $suggestion . "\n\n"
+                            . 'More info: https://sass-lang.com/d/adjacent-compounds'
+                        );
+                    }
+
                     $this->warnAt(
                         'Adjacent compound selectors must be separated by whitespace. '
                         . "This will be an error in Dart Sass 2.0.0. Suggestion:\n\n"
-                        . substr($this->buffer, $adjacent[0], $s - $adjacent[0]) . ' '
-                        . substr($this->buffer, $s, $this->count - $s) . "\n\n"
+                        . $suggestion . "\n\n"
                         . 'More info: https://sass-lang.com/d/adjacent-compounds',
                         $adjacent[0],
                         $this->count,

@@ -815,8 +815,8 @@ loads generated PHP. Review source maps before publishing embedded sources.
 ## Compatibility with Dart Sass
 
 The test runner uses Sass 2.0 mode for the pinned
-[December 15, 2026 suite](https://github.com/sass/sass-spec/tree/c3bbfe4e40d70a0147e95981d7412378ae0e23cb).
-All 13,756 active cases pass. Upstream marks six additional cases as ignored
+[December 21, 2026 suite](https://github.com/sass/sass-spec/tree/281a59e76822af1a79883e060eeebbe56d91afdb).
+All 13,762 active cases pass. Upstream marks six additional cases as ignored
 or pending for Dart Sass. Both local exclusion lists are empty.
 
 The default Sass 1.x mode passed all 14,034 active cases in a separate run
@@ -824,7 +824,7 @@ of the [November 20 suite](https://github.com/sass/sass-spec/tree/14072299837bd2
 before the [Sass 2.0 changes](https://github.com/sass/sass-spec/pull/2211).
 See [Sass language version](#sass-language-version) for migration examples.
 
-The runner normalizes CSS and warnings. For the 2,599 active cases that
+The runner normalizes CSS and warnings. For the 2,588 active cases that
 expect an error, it checks the message without the source excerpt or exact
 location. The counts cover the pinned suite. Other known differences include
 the following.
