@@ -2,6 +2,7 @@
 
 namespace Shyim\ScssPhp\Filesystem;
 
+use Shyim\ScssPhp\Exception\InvalidStylesheetPathException;
 use Shyim\ScssPhp\Util\Path;
 
 final readonly class LocalFilesystem implements FilesystemInterface
@@ -44,7 +45,7 @@ final readonly class LocalFilesystem implements FilesystemInterface
 
         $real = realpath($filename);
         if ($this->root !== null && ($real === false || !str_starts_with($real, $this->root))) {
-            throw new \RuntimeException('Stylesheet outside the configured root: ' . $path);
+            throw new InvalidStylesheetPathException('Stylesheet outside the configured root: ' . $path);
         }
 
         $id = $real !== false ? $real : $filename;

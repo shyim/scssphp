@@ -47,6 +47,8 @@ class CodeCacheTest extends TestCase
     {
         $stream = fopen('php://memory', 'w+');
         $compiler = $compiler ?: new Compiler();
+        // absolute URLs are only loaded through an import path
+        $compiler->addImportPath(__DIR__);
         $compiler->setLogger(new StreamLogger($stream));
         $compiler->setFunctionCodeGeneration($generate);
 

@@ -130,7 +130,12 @@ of the stylesheet making the request first, then the configured import paths.
 When compiling a string, pass the existing source file's path as the second
 argument to `compileString($scss, $path)` to resolve relative imports from it.
 With the default local filesystem, configure search paths explicitly if the
-entry file does not exist.
+entry file does not exist. The working directory is not searched. Add
+`getcwd()` as an import path if you need it.
+
+Import paths are search locations, as in Dart Sass, and do not restrict what a
+stylesheet can load. `../`, absolute paths and symbolic links can reach other
+files. Use a rooted [filesystem](#filesystems) for untrusted stylesheets.
 
 ```php
 use Shyim\ScssPhp\Compiler;
@@ -189,6 +194,7 @@ To keep the base theme on disk, replace `$base` with
 `new \Shyim\ScssPhp\Filesystem\LocalFilesystem(__DIR__ . '/base')`.
 The logical path `/theme/main.scss` then maps to `base/theme/main.scss`.
 A rooted local filesystem rejects paths and symbolic links outside its root.
+A stylesheet that tries to load one fails with a `SassException`.
 
 Virtual paths use forward slashes and start at `/`. The compiler normalizes
 `.` and `..` before calling the adapter. Use logical paths in `setImportPaths()`
@@ -806,8 +812,9 @@ try {
 ```
 
 For untrusted stylesheets, isolate compilation in a process with limited
-filesystem access, execution time and memory. Restrict the files that
-importers can return. PHP's [`open_basedir` setting](https://www.php.net/manual/en/ini.core.php#ini.open-basedir)
+filesystem access, execution time and memory. Pass a
+[rooted `LocalFilesystem`](#filesystems) to `setFilesystem()` so that imports
+cannot leave one directory. Restrict the files that importers can return. PHP's [`open_basedir` setting](https://www.php.net/manual/en/ini.core.php#ini.open-basedir)
 can further restrict filesystem access, but it cannot provide isolation on
 its own. Keep uploads separate from caches, particularly when the compiler
 loads generated PHP. Review source maps before publishing embedded sources.

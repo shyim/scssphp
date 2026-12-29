@@ -29,6 +29,7 @@ use Shyim\ScssPhp\Compiler\ModuleScope;
 use Shyim\ScssPhp\Compiler\Part;
 use Shyim\ScssPhp\Compiler\StylesheetResolver;
 use Shyim\ScssPhp\Exception\CompilerException;
+use Shyim\ScssPhp\Exception\InvalidStylesheetPathException;
 use Shyim\ScssPhp\Exception\SassException;
 use Shyim\ScssPhp\Exception\SassScriptException;
 use Shyim\ScssPhp\Filesystem\FilesystemInterface;
@@ -777,7 +778,7 @@ final class Compiler
     /**
      * @var bool
      */
-    private $legacyCwdImportPath = true;
+    private $legacyCwdImportPath = false;
 
     /**
      * @var Logger\DeprecationProcessingLogger
@@ -5824,7 +5825,13 @@ final class Compiler
 
     private function importerFile(string $path): SourceFile
     {
-        return $this->resolver->resolve($path)
+        try {
+            $file = $this->resolver->resolve($path);
+        } catch (InvalidStylesheetPathException $e) {
+            throw $this->error('%s', $e->getMessage());
+        }
+
+        return $file
             ?? throw $this->error('Could not read the stylesheet "%s".', $this->getPrettyPath($path));
     }
 

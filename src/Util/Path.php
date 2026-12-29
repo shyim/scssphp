@@ -2,6 +2,8 @@
 
 namespace Shyim\ScssPhp\Util;
 
+use Shyim\ScssPhp\Exception\InvalidStylesheetPathException;
+
 /**
  * @internal
  */
@@ -11,7 +13,7 @@ final class Path
     public static function logical(string $path): string
     {
         if (str_contains($path, "\0")) {
-            throw new \InvalidArgumentException('Invalid stylesheet path.');
+            throw new InvalidStylesheetPathException('Invalid stylesheet path.');
         }
 
         $parts = [];
@@ -21,7 +23,7 @@ final class Path
             }
             if ($part === '..') {
                 if (!$parts) {
-                    throw new \InvalidArgumentException('Stylesheet path escapes the root: ' . $path);
+                    throw new InvalidStylesheetPathException('Stylesheet path escapes the root: ' . $path);
                 }
                 array_pop($parts);
                 continue;

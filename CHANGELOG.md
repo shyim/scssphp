@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- `@import` no longer searches the working directory, or loads absolute paths,
+  when no import path is set. This matches `@use` and Dart Sass. Add `getcwd()`
+  as an import path to keep the previous behaviour.
+- Loading a stylesheet outside the root of a filesystem now fails with a
+  `SassException` instead of an `InvalidArgumentException` or `RuntimeException`.
+
 ## 1.0.0
 
 Initial release of `shyim/scssphp`, a PHP 8.2+ compiler based on

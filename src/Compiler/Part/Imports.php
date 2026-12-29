@@ -16,6 +16,7 @@ use Shyim\ScssPhp\Block;
 use Shyim\ScssPhp\Compiler\Configuration;
 use Shyim\ScssPhp\Compiler\ModuleScope;
 use Shyim\ScssPhp\Exception\CompilerException;
+use Shyim\ScssPhp\Exception\InvalidStylesheetPathException;
 use Shyim\ScssPhp\Filesystem\SourceFile;
 use Shyim\ScssPhp\Formatter\OutputBlock;
 use Shyim\ScssPhp\Node\Number;
@@ -299,7 +300,12 @@ trait Imports
 
     private function resolveImportPath(string $url, string $baseDir, bool $import): ?SourceFile
     {
-        $files = $this->resolver->candidates($url, $baseDir, $import);
+        try {
+            $files = $this->resolver->candidates($url, $baseDir, $import);
+        } catch (InvalidStylesheetPathException $e) {
+            throw $this->error('%s', $e->getMessage());
+        }
+
         if (\count($files) > 1) {
             $paths = array_map(fn (SourceFile $file) => '  ' . $this->getPrettyPath($file->path), $files);
             throw $this->error("It's not clear which file to import. Found:\n" . implode("\n", $paths));

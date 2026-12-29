@@ -2,9 +2,11 @@
 
 namespace Shyim\ScssPhp\Tests;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Shyim\ScssPhp\Compiler;
 use Shyim\ScssPhp\Exception\CompilerException;
+use Shyim\ScssPhp\Exception\SassException;
 use Shyim\ScssPhp\Filesystem\FilesystemInterface;
 use Shyim\ScssPhp\Filesystem\InMemoryFilesystem;
 use Shyim\ScssPhp\Filesystem\LayeredFilesystem;
@@ -212,6 +214,81 @@ final class FilesystemTest extends TestCase
         $filesystem = new LocalFilesystem(__DIR__ . '/inputs');
         $this->expectException(\InvalidArgumentException::class);
         $filesystem->resolve('/../FilesystemTest.php');
+    }
+
+    #[DataProvider('provideLoadRules')]
+    public function testLoadingAboveTheRootIsASassError(string $rule): void
+    {
+        $compiler = $this->compiler(new LocalFilesystem(__DIR__ . '/inputs'));
+        $this->expectException(SassException::class);
+        $this->expectExceptionMessage('Stylesheet path escapes the root');
+        $compiler->compileString(sprintf($rule, '../100%secret'), '/main.scss');
+    }
+
+    #[DataProvider('provideLoadRules')]
+    public function testLoadingASymbolicLinkOutsideTheRootIsASassError(string $rule): void
+    {
+        $directory = sys_get_temp_dir() . '/scssphp-' . bin2hex(random_bytes(8));
+        mkdir($directory . '/root', recursive: true);
+        file_put_contents($directory . '/secret.scss', '.secret { a: b; }');
+
+        try {
+            if (!@symlink($directory . '/secret.scss', $directory . '/root/link.scss')) {
+                $this->markTestSkipped('Symbolic links are not available.');
+            }
+
+            $compiler = $this->compiler(new LocalFilesystem($directory . '/root'));
+            $this->expectException(SassException::class);
+            $this->expectExceptionMessage('Stylesheet outside the configured root: /link.scss');
+            $compiler->compileString(sprintf($rule, 'link'), '/main.scss');
+        } finally {
+            @unlink($directory . '/root/link.scss');
+            unlink($directory . '/secret.scss');
+            rmdir($directory . '/root');
+            rmdir($directory);
+        }
+    }
+
+    public function testImporterPathAboveTheRootIsASassError(): void
+    {
+        $compiler = $this->compiler(new LocalFilesystem(__DIR__ . '/inputs'));
+        $compiler->addImportPath(static fn () => '/../secret.scss');
+        $this->expectException(SassException::class);
+        $this->expectExceptionMessage('Stylesheet path escapes the root');
+        $compiler->compileString('@use "theme";');
+    }
+
+    #[DataProvider('provideLoadRules')]
+    public function testWorkingDirectoryIsNotSearchedByDefault(string $rule): void
+    {
+        $cwd = getcwd();
+        chdir(__DIR__ . '/inputs');
+
+        try {
+            foreach (['variables', '../inputs/variables', __DIR__ . '/inputs/variables'] as $url) {
+                try {
+                    $this->compiler(new LocalFilesystem())->compileString(sprintf($rule, $url));
+                    $this->fail('Loaded ' . $url);
+                } catch (SassException $e) {
+                    $this->assertStringContainsString("Can't find stylesheet to import.", $e->getMessage());
+                }
+            }
+
+            $compiler = $this->compiler(new LocalFilesystem());
+            $compiler->addImportPath(getcwd());
+            $this->assertNotEmpty($compiler->compileString(sprintf($rule, 'variables'))->getCss());
+        } finally {
+            chdir($cwd);
+        }
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function provideLoadRules(): iterable
+    {
+        yield '@import' => ['@import "%s";'];
+        yield '@use' => ['@use "%s" as *;'];
+        yield '@forward' => ['@forward "%s";'];
+        yield 'meta.load-css()' => ['@use "sass:meta"; @include meta.load-css("%s");'];
     }
 
     public function testLocalFilesCanBeOverlaidWithoutExposingPhysicalPaths(): void
